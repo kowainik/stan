@@ -1,8 +1,8 @@
-snapshot: lts-24.18 # GHC 9.10.3
+snapshot: lts-25.2 # GHC 9.12.5
 
 extra-deps:
 - dir-traverse-0.2.3.0@sha256:adcc128f201ff95131b15ffe41365dc99c50dc3fa3a910f021521dc734013bfa,2137
-- extensions-0.1.0.2@sha256:8de9ec6ebaa20fe9ccf78dd52c712de2a52f6ed9d33b5c3c6ce892f437acf412,5321
-- trial-0.0.0.0@sha256:a1d26b8da6f84cd7ca26761451af6c11f6400b7fe75840ddf278cb37a0564faf,4410
-- trial-optparse-applicative-0.0.0.0@sha256:e15d6a2502279bfb7528b0f5a1a2bc5f2e1af5654ae09f72f8640448051e744b,2540
-- trial-tomland-0.0.0.0@sha256:fbc2bb8d5c79a3e8f5decba9f51ff2ec813bae494d7249b1c33ae88fa56e83f4,2541
+- extensions-0.1.1.0@sha256:ff626b96e6b9eb8caecab416ac7731854f827c031d3115586079c1bf80e8efdf,5387
+- trial-0.0.0.0@sha256:6fd1cf747fa2da4770f9ea6088f7beecdd302cdead6a70030bc027b814a95d50,4410
+- trial-optparse-applicative-0.0.0.0@sha256:bf39583c25ff7b78ebe049b30ee7ec35714c7cfc2ee02d1e4e471c871668460d,2540
+- trial-tomland-0.0.0.0@sha256:822774d645b22e24e3dca3a5b6776fe36a7505f267f87b01409c386b923d57c7,2541
