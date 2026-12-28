@@ -18,4 +18,6 @@ import Stan.Ghc.Compat906 as Compat
 import Stan.Ghc.Compat906 as Compat
 #elif __GLASGOW_HASKELL__ == 912
 import Stan.Ghc.Compat906 as Compat
+#elif __GLASGOW_HASKELL__ == 914
+import Stan.Ghc.Compat906 as Compat
 #endif

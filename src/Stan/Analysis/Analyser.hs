@@ -7,6 +7,8 @@ Analysing functions by 'InspectionAnalysis' for the corresponding
 'Inspection'.
 -}
 
+{-# LANGUAGE CPP #-}
+
 module Stan.Analysis.Analyser
     ( analyseAst
     ) where
@@ -20,19 +22,34 @@ import Stan.Analysis.Visitor (Visitor (..), VisitorState (..), addFixity, addObs
 import Stan.Core.Id (Id)
 import Stan.Core.List (nonRepeatingPairs)
 import Stan.FileInfo (isExtensionDisabled)
+#if __GLASGOW_HASKELL__ >= 914
+import Stan.Ghc.Compat (RealSrcSpan, isSymOcc, nameOccName, occNameString,
+                        srcSpanStartCol, srcSpanStartLine)
+#else
 import Stan.Ghc.Compat (RealSrcSpan, isSymOcc, nameOccName, occNameString)
+#endif
 import Stan.Hie (eqAst)
 import Stan.Hie.Compat (HieAST (..), HieFile (..), Identifier, NodeInfo (..), TypeIndex, nodeInfo)
 import Stan.Hie.MatchAst (hieMatchPatternAst)
 import Stan.Inspection (Inspection (..), InspectionAnalysis (..))
 import Stan.NameMeta (NameMeta, ghcPrimNameFrom)
 import Stan.Observation (Observations, mkObservation)
+#if __GLASGOW_HASKELL__ >= 914
 import Stan.Pattern.Ast (Literal (..), PatternAst (..), anyNamesToPatternAst, case', constructor,
                          constructorNameIdentifier, dataDecl, fixity, fun, guardBranch, lambdaCase,
-                         lazyField, literalPat, opApp, patternMatchArrow, patternMatchBranch,
-                         patternMatch_, rhs, tuple, typeSig)
+                         lazyField, lazyRecordField, literalPat, opApp, patternMatchArrow, 
+                         patternMatchBranch, patternMatch_, rhs, tuple, typeSig)
+#else
+import Stan.Pattern.Ast (Literal (..), PatternAst (..), anyNamesToPatternAst, case', constructor,
+                         constructorNameIdentifier, dataDecl, fixity, fun, guardBranch, lambdaCase,
+                         lazyField, literalPat, opApp, patternMatchArrow, 
+                         patternMatchBranch, patternMatch_, rhs, tuple, typeSig)
+#endif
 import Stan.Pattern.Edsl (PatternBool (..))
 
+#if __GLASGOW_HASKELL__ >= 914
+import qualified Data.ByteString.Char8 as BS8 (drop, lines, take)
+#endif
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Slist as S
@@ -136,7 +153,11 @@ analyseCompare insId hie curNode =
     geq = opName ">="
 
     opName :: Text -> NameMeta
+#if __GLASGOW_HASKELL__ >= 914
+    opName = (`ghcPrimNameFrom` "GHC.Internal.Classes")
+#else
     opName = (`ghcPrimNameFrom` "GHC.Classes")
+#endif
 
     -- return True if any two pairs perform comparison of similar things
     hasManyCompares :: [(HieAST TypeIndex, HieAST TypeIndex)] -> Bool
@@ -209,8 +230,24 @@ analyseLazyFields insId hie curNode =
 
     -- matches record fields non-recursively
     matchField :: HieAST TypeIndex -> Slist RealSrcSpan
-    matchField = createMatch lazyField hie
+    matchField field
+      | hasBang field = mempty
+      | otherwise = createMatch lazyField hie field
 
+    hasBang :: HieAST TypeIndex -> Bool
+#if __GLASGOW_HASKELL__ >= 914
+    -- GHC 9.14 doesn't store strictness annotations in .hie files
+    -- anymore, so check for '!'
+    hasBang field = isJust $ do
+        ty <- if hieMatchPatternAst hie field lazyRecordField
+            then viaNonEmpty last (nodeChildren field)
+            else Just field
+        let tySpan = nodeSpan ty
+        line <- BS8.lines (hie_hs_src hie) !!? (srcSpanStartLine tySpan - 1)
+        guard $ BS8.take 1 (BS8.drop (srcSpanStartCol tySpan - 2) line) == "!"
+#else
+    hasBang _ = False
+#endif
 {- | Check for occurrences of pattern matching on @_@ for sum types (except
 literals).
 -}

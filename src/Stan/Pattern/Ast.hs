@@ -42,6 +42,7 @@ module Stan.Pattern.Ast
     , wildPat
 
       -- * More low-level interface
+    , lazyRecordField
     , literalAnns
     ) where
 
@@ -273,7 +274,11 @@ someField :: Int
 -}
 lazyRecordField :: PatternAst
 lazyRecordField = PatternAstNodeExact
+#if __GLASGOW_HASKELL__ >= 914
+    (one (mkNodeAnnotation "HsConDeclRecField" "HsConDeclRecField"))
+#else
     (one (mkNodeAnnotation "ConDeclField" "ConDeclField"))
+#endif
     [ PatternAstNode
         (fromList
             [ absBinds
