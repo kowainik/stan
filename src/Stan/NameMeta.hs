@@ -208,9 +208,17 @@ ghcPrimNameFrom :: Text -> ModuleName -> NameMeta
 ghcPrimNameFrom funName moduleName = NameMeta
     { nameMetaName       = funName
     , nameMetaModuleName = moduleName
+#if __GLASGOW_HASKELL__ >= 914
+    , nameMetaPackage    = "ghc-internal"
+#else
     , nameMetaPackage    = "ghc-prim"
+#endif
     }
 
 -- | 'NameMeta' for primitive types.
 primTypeMeta :: Text -> NameMeta
+#if __GLASGOW_HASKELL__ >= 914
+primTypeMeta = (`ghcPrimNameFrom` "GHC.Internal.Types")
+#else
 primTypeMeta = (`ghcPrimNameFrom` "GHC.Types")
+#endif

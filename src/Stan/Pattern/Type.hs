@@ -140,7 +140,7 @@ integerPattern = NameMeta
 naturalPattern :: PatternType
 naturalPattern = "Natural" `baseNameFrom` "GHC.Natural" |:: []
 
-#elif __GLASGOW_HASKELL__ >= 900
+#elif __GLASGOW_HASKELL__ < 914
 
 -- | 'PatternType' for 'Integer'.
 integerPattern :: PatternType
@@ -156,6 +156,24 @@ naturalPattern = NameMeta
     { nameMetaName       = "Natural"
     , nameMetaModuleName = "GHC.Num.Natural"
     , nameMetaPackage    = "ghc-bignum"
+    } |:: []
+
+#else
+
+-- | 'PatternType' for 'Integer'.
+integerPattern :: PatternType
+integerPattern = NameMeta
+    { nameMetaName       = "Integer"
+    , nameMetaModuleName = "GHC.Internal.Bignum.Integer"
+    , nameMetaPackage    = "ghc-internal"
+    } |:: []
+
+-- | 'PatternType' for 'Natural'.
+naturalPattern :: PatternType
+naturalPattern = NameMeta
+    { nameMetaName       = "Natural"
+    , nameMetaModuleName = "GHC.Internal.Bignum.Natural"
+    , nameMetaPackage    = "ghc-internal"
     } |:: []
 
 #endif
@@ -235,8 +253,10 @@ pairPattern = "Tuple2" `ghcPrimNameFrom` ghcTuple |:: [ (?), (?) ]
     ghcTuple = "GHC.Tuple"
 #elif __GLASGOW_HASKELL__ < 910
     ghcTuple = "GHC.Tuple.Prim"
-#else
+#elif __GLASGOW_HASKELL__ <914
     ghcTuple = "GHC.Tuple"
+#else
+    ghcTuple = "GHC.Internal.Tuple"
 #endif
 
 {- | Type patterns for the 'Foldable' typeclass methods. Represented
